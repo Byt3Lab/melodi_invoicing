@@ -7,9 +7,9 @@ from core.routing import Request, Response
 from core.page_builder import Page, Component
 from base.components import admin_layout
 
-from base.models.contact_model import ContactModel
-from base.models.branch_model import BranchModel
-from base.models.currency_model import CurrencyModel
+from modules.melodi_contacts.models.contact_model import ContactModel
+from modules.melodi_branches.models.branch_model import BranchModel
+from modules.melodi_currency.models.currency_model import CurrencyModel
 from modules.melodi_treasury.models.models import TreasuryJournalModel
 
 from modules.melodi_invoicing.models.models import InvoiceModel, InvoiceLineModel, InvoiceStatus, InvoiceType

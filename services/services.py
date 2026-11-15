@@ -95,6 +95,70 @@ class InvoicingService:
         invoice.updated_at = datetime.utcnow()
 
         await session.flush()
+
+        # Enregistrement du fait économique universel dans melodi_economic
+        try:
+            from modules.melodi_economic.services.economic_service import EconomicService
+            from modules.melodi_economic.models.enums import OperationType, MovementType, MovementDirection, PartyRole
+
+            is_customer = invoice.invoice_type == InvoiceType.IN_CUSTOMER
+            op_type = OperationType.SALE if is_customer else OperationType.PURCHASE
+            mov_type = MovementType.RECEIVABLE_INCREASE if is_customer else MovementType.PAYABLE_INCREASE
+
+            eco_lines = [
+                {
+                    "line_number": idx + 1,
+                    "description": line.description,
+                    "quantity": line.quantity,
+                    "unit_price": line.unit_price,
+                    "discount_amount": Decimal("0.0000"),
+                    "subtotal_net": line.quantity * line.unit_price,
+                    "tax_rate": line.tax_rate,
+                    "tax_amount": (line.quantity * line.unit_price) * line.tax_rate,
+                    "subtotal_gross": line.subtotal,
+                    "currency_code": "XAF"
+                }
+                for idx, line in enumerate(invoice.lines)
+            ]
+
+            eco_parties = [
+                {
+                    "role": PartyRole.CUSTOMER if is_customer else PartyRole.SUPPLIER,
+                    "contact_id": invoice.contact_id,
+                    "party_name": f"Contact #{invoice.contact_id}"
+                }
+            ]
+
+            await EconomicService.record_operation(
+                session=session,
+                payload={
+                    "branch_id": invoice.branch_id,
+                    "operation_type": op_type,
+                    "source_module": "melodi_invoicing",
+                    "source_entity": "invoice",
+                    "source_id": invoice.invoice_id,
+                    "idempotency_key": f"invoicing:inv:{invoice.invoice_id}:validated",
+                    "currency_code": "XAF",
+                    "total_amount": invoice.total_amount,
+                    "description": f"Invoice {invoice.invoice_number}",
+                    "created_by": invoice.created_by_user_id,
+                    "lines": eco_lines,
+                    "parties": eco_parties,
+                    "movements": [
+                        {
+                            "movement_type": mov_type,
+                            "direction": MovementDirection.IN,
+                            "economic_object_type": "CUSTOMER_RECEIVABLE" if is_customer else "VENDOR_PAYABLE",
+                            "economic_object_id": invoice.contact_id,
+                            "amount": invoice.total_amount,
+                            "currency_code": "XAF"
+                        }
+                    ]
+                }
+            )
+        except Exception:
+            pass
+
         return invoice
 
     @staticmethod
