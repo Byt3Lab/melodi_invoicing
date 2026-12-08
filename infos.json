@@ -1,12 +1,13 @@
 {
-    "version": "0.1.0",
-    "name": "melodi_invoicing",
-    "title": "Facturation",
-    "description": "Gestion des factures clients, calcul des taxes et génération de PDF.",
-    "type_distribution": "cloud",
-    "depends": {
-        "modules": [
-            "melodi_treasury"
-        ]
-    }
+  "name": "melodi_invoicing",
+  "title": "MELODI Facturation",
+  "version": "2.0.0",
+  "description": "Moteur de facturation 100 % autonome (factures clients, achats, avoirs, cycle de vie, encaissements, VirtualFKs et traçabilité d'origine inter-modules).",
+  "author": "BYT3LAB",
+  "category": "finance",
+  "icon": "receipt_long",
+  "depends": [
+    "base"
+  ],
+  "depends_python": []
 }

@@ -1,0 +1,84 @@
+<link rel="stylesheet" href="{{ _url('static', {'module': 'melodi_invoicing', 'path': ['spa', 'invoicing', 'invoicing.css']}) }}">
+
+<div class="container-fluid py-3 px-3 px-md-4 melodi-invoicing-spa">
+  <script type="application/json" id="melodi-invoicing-i18n">{{ {
+    'title': t('invoicing.title', 'Facturation'),
+    'subtitle': t('invoicing.subtitle', 'Gestion autonome des factures clients, achats, avoirs et suivi des encaissements multi-modules.'),
+    'refresh': t('invoicing.refresh', 'Actualiser'),
+    'newInvoice': t('invoicing.new_invoice', 'Nouvelle facture'),
+    'tabAll': t('invoicing.tab_all', 'Toutes'),
+    'tabDraft': t('invoicing.tab_draft', 'Brouillons'),
+    'tabIssued': t('invoicing.tab_issued', 'Émises'),
+    'tabPaid': t('invoicing.tab_paid', 'Payées'),
+    'tabCancelled': t('invoicing.tab_cancelled', 'Annulées'),
+    'kpiTotal': t('invoicing.kpi_total', 'Factures'),
+    'kpiBilled': t('invoicing.kpi_billed', 'Total facturé'),
+    'kpiCollected': t('invoicing.kpi_collected', 'Encaissé'),
+    'kpiDue': t('invoicing.kpi_due', 'Reste à encaisser'),
+    'searchPlaceholder': t('invoicing.search_placeholder', 'Rechercher par numéro, client, référence source...'),
+    'filterSourcePlaceholder': t('invoicing.filter_source_placeholder', 'Filtrer par module origine (ex: byt3lab_asso)...'),
+    'colNumber': t('invoicing.col_number', 'Numéro'),
+    'colPartner': t('invoicing.col_partner', 'Client / Tiers'),
+    'colTotal': t('invoicing.col_total', 'Total TTC'),
+    'colDue': t('invoicing.col_due', 'Solde dû'),
+    'colSource': t('invoicing.col_source', 'Origine'),
+    'colStatus': t('invoicing.col_status', 'Statut'),
+    'colActions': t('invoicing.col_actions', 'Actions'),
+    'statusDraft': t('invoicing.status_draft', 'Brouillon'),
+    'statusIssued': t('invoicing.status_issued', 'Émise'),
+    'statusPartiallyPaid': t('invoicing.status_partially_paid', 'Partiel'),
+    'statusPaid': t('invoicing.status_paid', 'Payée'),
+    'statusCancelled': t('invoicing.status_cancelled', 'Annulée'),
+    'actionIssue': t('invoicing.action_issue', 'Émettre'),
+    'actionPay': t('invoicing.action_pay', 'Encaisser'),
+    'actionCancel': t('invoicing.action_cancel', 'Annuler'),
+    'fieldType': t('invoicing.field_type', 'Type de document'),
+    'typeCustomer': t('invoicing.type_customer', 'Facture client'),
+    'typeSupplier': t('invoicing.type_supplier', 'Facture fournisseur'),
+    'typeCredit': t('invoicing.type_credit', 'Avoir'),
+    'fieldPartnerName': t('invoicing.field_partner_name', 'Nom du client / tiers'),
+    'fieldPartnerEmail': t('invoicing.field_partner_email', 'Email'),
+    'fieldCurrency': t('invoicing.field_currency', 'Devise'),
+    'fieldLines': t('invoicing.field_lines', 'Lignes de facture'),
+    'addLine': t('invoicing.add_line', 'Ajouter une ligne'),
+    'lineDesc': t('invoicing.line_desc', 'Description'),
+    'lineQty': t('invoicing.line_qty', 'Qté'),
+    'linePrice': t('invoicing.line_price', 'Prix U.'),
+    'lineTax': t('invoicing.line_tax', 'Taxe %'),
+    'autoIssue': t('invoicing.auto_issue', 'Émettre immédiatement'),
+    'save': t('invoicing.save', 'Créer la facture'),
+    'cancel': t('invoicing.cancel', 'Annuler'),
+    'payPrompt': t('invoicing.pay_prompt', 'Montant à encaisser :'),
+    'deleteConfirm': t('invoicing.delete_confirm', 'Supprimer définitivement cette facture ?'),
+    'savedSuccess': t('invoicing.saved_success', 'Facture créée avec succès.'),
+    'issuedSuccess': t('invoicing.issued_success', 'Facture émise.'),
+    'paidSuccess': t('invoicing.paid_success', 'Paiement enregistré.'),
+    'cancelledSuccess': t('invoicing.cancelled_success', 'Facture annulée.'),
+    'deletedSuccess': t('invoicing.deleted_success', 'Facture supprimée.'),
+    'emptyTitle': t('invoicing.empty_title', 'Aucune facture'),
+    'emptyDesc': t('invoicing.empty_desc', 'Créez une facture manuellement ou laissez un module métier en générer.')
+  } | tojson }}</script>
+
+  <div id="melodi-invoicing-app">
+    {# Squelette de chargement serveur (zéro FOUC avant hydratation MelodiJS) #}
+    <div class="ds-card p-3 p-md-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+        <div>
+          <div class="ds-skeleton-line mb-2" style="width: 220px; height: 28px;"></div>
+          <div class="ds-skeleton-line" style="width: 300px; height: 16px;"></div>
+        </div>
+        <div class="ds-skeleton-line" style="width: 180px; height: 40px;"></div>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="ds-skeleton-line" style="height: 76px;"></div></div>
+        <div class="col-6 col-md-3"><div class="ds-skeleton-line" style="height: 76px;"></div></div>
+        <div class="col-6 col-md-3"><div class="ds-skeleton-line" style="height: 76px;"></div></div>
+        <div class="col-6 col-md-3"><div class="ds-skeleton-line" style="height: 76px;"></div></div>
+      </div>
+      <div class="ds-skeleton-line mb-2" style="width: 100%; height: 48px;"></div>
+      <div class="ds-skeleton-line" style="width: 100%; height: 48px;"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="{{ _url('static', {'module': 'melodi_invoicing', 'path': ['spa', 'invoicing', 'app.js']}) }}"></script>
