@@ -186,6 +186,15 @@ function mountInvoicingSpa() {
               </tbody>
             </table>
           </div>
+          <div class="px-3 pb-3">
+            <ds-pagination
+              :page="$store.state.page"
+              :per-page="$store.state.perPage"
+              :total="$store.state.total"
+              @page-change="onPageChange($event.detail.page)"
+              @per-page-change="onPerPageChange($event.detail.perPage)"
+            ></ds-pagination>
+          </div>
         </div>
 
         <!-- MODALE CRÉATION FACTURE -->
@@ -291,6 +300,14 @@ function mountInvoicingSpa() {
         this.$store.commit('SET_SOURCE_FILTER', val);
         if (searchTimer) clearTimeout(searchTimer);
         searchTimer = setTimeout(() => this.$store.dispatch('fetchAll'), 250);
+      },
+      onPageChange(page: number) {
+        this.$store.commit('SET_PAGE', page);
+        this.$store.dispatch('fetchAll');
+      },
+      onPerPageChange(perPage: number) {
+        this.$store.commit('SET_PER_PAGE', perPage);
+        this.$store.dispatch('fetchAll');
       },
       openCreate() {
         this.form = {

@@ -18,6 +18,9 @@ export const store = new MelodiStore({
     activeTab: 'all', // all | draft | issued | paid | cancelled
     stats: { total: 0, draft: 0, issued: 0, paid: 0, total_billed: 0, total_collected: 0, total_due: 0 },
     items: [] as any[],
+    total: 0,
+    page: 1,
+    perPage: 20,
     search: '',
     sourceModuleFilter: '',
     loading: false,
@@ -28,6 +31,7 @@ export const store = new MelodiStore({
   mutations: {
     SET_TAB(state, tab: string) {
       state.activeTab = ['all', 'draft', 'issued', 'paid', 'cancelled'].includes(tab) ? tab : 'all';
+      state.page = 1;
     },
     SET_STATS(state, stats: any) {
       state.stats = {
@@ -40,14 +44,25 @@ export const store = new MelodiStore({
         total_due: Number(stats?.total_due || 0),
       };
     },
-    SET_ITEMS(state, items: any[]) {
+    SET_ITEMS(state, payload: any) {
+      const items = Array.isArray(payload) ? payload : payload?.items;
       state.items = Array.isArray(items) ? items : [];
+      state.total = Number(Array.isArray(payload) ? state.items.length : (payload?.total ?? state.items.length));
+    },
+    SET_PAGE(state, page: number) {
+      state.page = Math.max(1, Number(page) || 1);
+    },
+    SET_PER_PAGE(state, perPage: number) {
+      state.perPage = Math.max(1, Number(perPage) || 20);
+      state.page = 1;
     },
     SET_SEARCH(state, val: string) {
       state.search = val || '';
+      state.page = 1;
     },
     SET_SOURCE_FILTER(state, val: string) {
       state.sourceModuleFilter = val || '';
+      state.page = 1;
     },
     SET_LOADING(state, flag: boolean) {
       state.loading = Boolean(flag);
@@ -67,7 +82,9 @@ export const store = new MelodiStore({
       commit('SET_LOADING', true);
       commit('SET_ERROR', null);
       try {
-        const params = new URLSearchParams({ limit: '200' });
+        const limit = state.perPage || 20;
+        const offset = Math.max(0, ((state.page || 1) - 1) * limit);
+        const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
         if (state.activeTab !== 'all') params.set('status', state.activeTab);
         if (state.search.trim()) params.set('search', state.search.trim());
         if (state.sourceModuleFilter.trim()) params.set('source_module', state.sourceModuleFilter.trim());
@@ -81,7 +98,8 @@ export const store = new MelodiStore({
           api.get(`${API_BASE}/invoices?${params.toString()}`, { notifyOnError: false }),
         ]);
         commit('SET_STATS', unwrapData(statsRes, {}));
-        commit('SET_ITEMS', unwrapData(listRes, []));
+        const items = unwrapData(listRes, []);
+        commit('SET_ITEMS', { items, total: listRes?.meta?.total ?? items.length });
       } catch (err: any) {
         commit('SET_ERROR', extractError(err, 'Erreur lors du chargement des factures.'));
       } finally {
