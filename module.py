@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from core.module import ApplicationModule, Permission
+from core.module import ApplicationModule, Perm
 from modules.melodi_invoicing.config import InvoicingTables
 from modules.melodi_invoicing.controllers.api import InvoicingAPIController
 from modules.melodi_invoicing.controllers.web import InvoicingWebController
@@ -16,11 +16,10 @@ class InvoicingModule(ApplicationModule):
         super().__init__(name="melodi_invoicing", router_name="melodi_invoicing")
         self.invoicing_service: InvoicingService | None = None
 
-    def _get_permissions(self) -> list[Permission]:
-        return [
-            Permission(self, "invoicing:read", description="Consulter les factures, avoirs et statistiques de facturation"),
-            Permission(self, "invoicing:write", description="Créer, émettre, encaisser, annuler et supprimer des factures"),
-        ]
+    permissions = [
+        Perm("invoicing:read", description="Consulter les factures, avoirs et statistiques de facturation"),
+        Perm("invoicing:write", description="Créer, émettre, encaisser, annuler et supprimer des factures"),
+    ]
 
     async def run_dev_migrations(self) -> None:
         from modules.melodi_invoicing.models import InvoiceLineModel, InvoiceModel
@@ -133,7 +132,6 @@ class InvoicingModule(ApplicationModule):
         )
 
     async def load(self) -> None:
-        self.permissions = self._get_permissions()
         self.invoicing_service = InvoicingService(self)
 
         if getattr(getattr(self.app, "server", None), "app", None) and self.app.server.app.debug:
