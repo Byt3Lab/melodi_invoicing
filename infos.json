@@ -7,7 +7,7 @@
   "category": "finance",
   "icon": "receipt_long",
   "depends": [
-    "base"
+    "melodi_branches"
   ],
   "depends_python": []
 }
